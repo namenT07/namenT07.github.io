@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ QR Generator Pro</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <!-- ИСПРАВЛЕНО: Правильная ссылка на библиотеку -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --panel-bg: rgba(255, 255, 255, 0.03);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --input-bg: rgba(15, 23, 42, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .settings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .color-picker-wrapper {
+            background: var(--input-bg);
+            border: 1px solid var(--panel-border);
+            padding: 10px 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        input[type="color"] {
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .qr-wrapper {
+            background: transparent;
+            padding: 10px;
+            display: inline-block;
+            margin-bottom: 32px;
+            transition: transform 0.3s ease;
+        }
+
+        .qr-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        #qrcode canvas {
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>QR Generator Pro</h1>
+        <p class="subtitle">Создавайте стильные QR-коды мгновенно</p>
+
+        <div class="input-group">
+            <label for="text-input">Ваша ссылка или текст</label>
+            <input type="text" id="text-input" value="https://google.com" placeholder="Введите текст...">
+        </div>
+
+        <div class="settings">
+            <div class="input-group">
+                <label>Цвет кода</label>
+                <div class="color-picker-wrapper">
+                    <span>Основной</span>
+                    <input type="color" id="color-dark" value="#00ff00">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Цвет фона</label>
+                <div class="color-picker-wrapper">
+                    <span>Фон</span>
+                    <input type="color" id="color-light" value="#1e1b4b">
+                </div>
+            </div>
+        </div>
+
+        <div class="qr-wrapper">
+            <div id="qrcode"></div>
+        </div>
+
+        <button class="btn" id="download-btn">
+            Скачать код (PNG)
+        </button>
+    </div>
+
+<script>
+    const textInput = document.getElementById('text-input');
+    const colorDark = document.getElementById('color-dark');
+    const colorLight = document.getElementById('color-light');
+    const downloadBtn = document.getElementById('download-btn');
+
+    // Безопасное кодирование русского текста в UTF-8
+    function getCleanText() {
+        const rawText = textInput.value.trim();
+        if (!rawText) return "";
+        // Эта строчка упаковывает русские символы так, чтобы любой телефон прочитал их без иероглифов
+        return unescape(encodeURIComponent(rawText));
+    }
+
+    // Инициализация библиотеки
+    const qrCode = new QRCodeStyling({
+        width: 200,
+        height: 200,
+        type: "canvas",
+        data: getCleanText(),
+        dotsOptions: {
+            color: colorDark.value,
+            type: "rounded"
+        },
+        backgroundOptions: {
+            color: colorLight.value,
+        }
+    });
+
+    qrCode.append(document.getElementById("qrcode"));
+
+    // Функция обновления параметров
+    function updateQR() {
+        qrCode.update({
+            data: getCleanText(),
+            dotsOptions: {
+                color: colorDark.value
+            },
+            backgroundOptions: {
+                color: colorLight.value
+            }
+        });
+    }
+
+    // Вызов скачивания
+    function downloadQR() {
+        qrCode.download({ name: "qrcode", extension: "png" });
+    }
+
+    // Навешиваем обработчики событий
+    textInput.addEventListener('input', updateQR);
+    colorDark.addEventListener('change', updateQR);
+    colorLight.addEventListener('change', updateQR);
+    downloadBtn.addEventListener('click', downloadQR);
+</script>
+</body>
+</html>
